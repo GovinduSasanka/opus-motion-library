@@ -1,5 +1,6 @@
 import React from 'react';
 import {n2} from './random';
+import {usePixelBlockSize} from './stage';
 
 /**
  * Shared helpers for the environment/ family (weather, light, skies).
@@ -120,7 +121,7 @@ export const BlurFilter: React.FC<{id: string; std: number}> = ({id, std}) => (
  * only use on opaque content — it adds faint alpha on transparent areas).
  */
 export const PixelateFilter: React.FC<{id: string; size: number; w: number; h: number; levels?: number; dither?: number}> = ({id, size, w, h, levels = 0, dither = 0}) => {
-  const s = Math.max(2, Math.round(size));
+  const s = usePixelBlockSize(size);
   const half = Math.floor(s / 2);
   const table = levels > 1 ? Array.from({length: levels}, (_, i) => (i / (levels - 1)).toFixed(3)).join(' ') : '';
   return (

@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, useCurrentFrame, useCurrentScale, useVideoConfig} from 'remotion';
 
 /**
  * Resolution-independent layout. Every motion sizes itself in `u` units
@@ -11,6 +11,15 @@ export const useStage = () => {
   const u = Math.min(w, h) / 1080;
   return {w, h, u, fps, durationInFrames, cx: w / 2, cy: h / 2, portrait: h > w, square: w === h};
 };
+
+/** One preview pixel in composition units. Subpixel SVG filter tiles can disappear in Chrome. */
+export const useFilterPixel = () => {
+  const scale = useCurrentScale({dontThrowIfOutsideOfRemotion: true});
+  return scale > 0 && scale < 1 ? 1 / scale : 1;
+};
+
+/** Both filters dilate by floor(size / 2). Keep that radius at least one preview pixel. */
+export const usePixelBlockSize = (size: number) => Math.max(Math.round(size), 2 * Math.ceil(useFilterPixel()));
 
 /** SVG that fills the frame in pixel coordinates */
 export const Svg: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => {

@@ -349,8 +349,7 @@ background warn that the alpha will be opaque. Verify alpha with
   with `backdrop:"none"`.
 - PowerPoint on Windows: mp4 (alpha is not supported); put the overlay over a matching slide background colour instead.
 
-## Known issue: pixel filters in small players
-Motions that use the SVG pixelate filter (`aurora` with its default `pixelSize: 6`, `pixel-dither`, `comic-halftone`)
-can render blank or partly blank in Chrome when a 1920-wide composition is displayed scaled down to roughly 300–500 px.
-Render the player at its on-screen size instead (`width`/`height` close to the element's CSS size — the showcase site
-does this), or pass `pixelSize: 0` to `aurora`. Exports and full-size players are not affected.
+## Pixel filters in small players
+When the player scales down a composition, `aurora` and `pixel-dither` keep their pixel blocks at least two CSS pixels
+wide. `comic-halftone` scales its ink dots and spacing together. You can keep the composition at export resolution
+even in a small preview. For a smooth `aurora`, pass `pixelSize: 0`.

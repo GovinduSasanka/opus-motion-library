@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {onTwos} from '../../core/ease';
 import {n2} from '../../core/random';
-import {FilmGrain, useStage} from '../../core/stage';
+import {FilmGrain, useFilterPixel, useStage} from '../../core/stage';
 import {defineMotion} from '../../core/types';
 import {FilterDefs, Plate, PlatePaletteName, hexRgb, mixRgb, usePlatePixels, useSafeId} from '../../core/image-kit';
 import {buildCutout, plateKick} from '../../core/r2-up-kit';
@@ -78,9 +78,13 @@ const ComicHalftone: React.FC<Props> = (p) => {
   const frame = p.step > 1 ? onTwos(raw, p.step) : raw;
   const {w, h, u, fps} = useStage();
   const id = useSafeId('comic');
-  const pitch = Math.max(3, Math.round(p.dotPitch * u));
-  const dot = Math.max(1, Math.round(pitch * 0.5));
-  const off = Math.floor((pitch - dot) / 2);
+  const cell = Math.max(3, Math.round(p.dotPitch * u));
+  // Keep the default 6 px screen (or a smaller requested pitch) legible in a small player.
+  // Scale the dot and its margins together so the ink cannot fill the entire tile.
+  const pitch = Math.max(cell, Math.min(cell, 6) * useFilterPixel());
+  const scale = pitch / cell;
+  const dot = Math.max(1, Math.round(cell * 0.5));
+  const off = Math.floor((cell - dot) / 2) * scale;
   const [lo, hi] = [p.dotBand[0] ?? 0.2, p.dotBand[1] ?? 0.75];
   // dot coverage per luminance (21 samples): 0 outside [lo, hi], up to 0.62 near lo
   const dtab = Array.from({length: 21}, (_, i) => {
@@ -159,7 +163,7 @@ const ComicHalftone: React.FC<Props> = (p) => {
           <feColorMatrix in="SourceGraphic" type="matrix" values="0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0 0 0 1 0" result="lum0" />
           <feGaussianBlur in="lum0" stdDeviation={Math.max(0.6, pitch * 0.25)} result="lum" />
           {/* halftone screen: one soft bump per cell */}
-          <feFlood x={off} y={off} width={dot} height={dot} floodColor="#fff" result="d0" />
+          <feFlood x={off} y={off} width={dot * scale} height={dot * scale} floodColor="#fff" result="d0" />
           <feComposite in="d0" in2="d0" x="0" y="0" width={pitch} height={pitch} result="cell" />
           <feTile in="cell" result="tiles" />
           <feGaussianBlur in="tiles" stdDeviation={pitch * 0.24} result="bumpA" />
