@@ -2,7 +2,7 @@ import React, {useEffect, useMemo, useState} from 'react';
 import {Img, cancelRender, continueRender, delayRender} from 'remotion';
 import {resolveSrc} from './asset';
 import {fbm, rng} from './random';
-import {useStage} from './stage';
+import {usePixelBlockSize, useStage} from './stage';
 
 /**
  * image-kit — shared plumbing for the image/ family.
@@ -772,7 +772,7 @@ export const GradientMapFilter: React.FC<{id: string; colors: string[]; discrete
  * Pass palette [] to keep the source colours (pixelate only, with per-channel posterise `levels`).
  */
 export const PixelDitherFilter: React.FC<{id: string; size: number; palette: string[]; dither: number; levels?: number}> = ({id, size, palette, dither, levels = 0}) => {
-  const s = Math.max(2, Math.round(size));
+  const s = usePixelBlockSize(size);
   const half = Math.floor(s / 2);
   const bayer = [
     [0, 0, 0 / 4],
